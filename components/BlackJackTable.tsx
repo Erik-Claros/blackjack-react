@@ -8,6 +8,7 @@ import {
   playerHit,
   placeBet,
   hardResetGame,
+  split,
 } from "@/game/gameLogic";
 
 export const BlackJackTable = () => {
@@ -17,59 +18,32 @@ export const BlackJackTable = () => {
       gamePhase: "bet",
     }; //force the player to bet before cards are dealt
 
-    console.log("I HIT START");
-    console.log("player hand", newGameState.playerHand);
-    console.log("dealer hand", newGameState.dealerHand);
-    console.log("deck", newGameState.deck);
-    console.log("state", newGameState.gamePhase);
-    console.log("state", newGameState.gameResult);
     setGameState(newGameState);
   };
 
   const handleBet = (placedBet: number) => {
     const placedBetGameState: GameState = placeBet(gameState, placedBet); // saves bet to object and updates total player balance
     const newGameState: GameState = dealInitalCards(placedBetGameState); //deal inital cards and invoke player state
-
-    console.log("I PLACED BET AND DEALT CARDS");
-    console.log("player hand", newGameState.playerBalance);
-    console.log("player hand", newGameState.playerBet);
-    console.log("player hand", newGameState.playerHand);
-    console.log("dealer hand", newGameState.dealerHand);
-    console.log("deck", newGameState.deck);
-    console.log("state", newGameState.gamePhase);
-    console.log("state", newGameState.gameResult);
     setGameState(newGameState);
   };
 
   const handlePlayerHit = () => {
     const newGameState: GameState = playerHit(gameState);
-    console.log("player hand", newGameState.playerHand);
-    console.log("dealer hand", newGameState.dealerHand);
-    console.log("deck", newGameState.deck);
-    console.log("state", newGameState.gamePhase);
-    console.log("state", newGameState.gameResult);
-
     setGameState(newGameState);
   };
 
-  const handleHold = () => {
+  const handlePlayerHold = () => {
     const newGameState = hold(gameState);
-    console.log("player hand", newGameState.playerHand);
-    console.log("dealer hand", newGameState.dealerHand);
-    console.log("deck", newGameState.deck);
-    console.log("state", newGameState.gamePhase);
-    console.log("state", newGameState.gameResult);
+    setGameState(newGameState);
+  };
 
+  const handlePlayerSplit = () => {
+    const newGameState = split(gameState);
     setGameState(newGameState);
   };
 
   const handleDealerTurn = () => {
     const newGameState: GameState = dealerTurn(gameState);
-    console.log("player hand", newGameState.playerHand);
-    console.log("dealer hand", newGameState.dealerHand);
-    console.log("deck", newGameState.deck);
-    console.log("state", newGameState.gamePhase);
-    console.log("state", newGameState.gameResult);
     setGameState(newGameState);
   };
 
@@ -97,7 +71,10 @@ export const BlackJackTable = () => {
           <button className="" onClick={handlePlayerHit}>
             Hit
           </button>
-          <button className="" onClick={handleHold}>
+          <button className="" onClick={handlePlayerSplit}>
+            split
+          </button>
+          <button className="" onClick={handlePlayerHold}>
             Hold
           </button>
         </>

@@ -18,10 +18,11 @@ export interface Card {
 
 export interface GameState {
   gamePhase: GamePhase;
-  gameResult?: GameResult;
+  gameResults: GameResult[];
   deck: Card[];
   playerBalance: number;
-  playerBet: number;
-  playerHand: Card[];
+  playerBets: number[];
+  playerHands: Card[][];
+  activeHandIndex: number;
   dealerHand: Card[];
 }
