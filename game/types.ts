@@ -1,6 +1,8 @@
-export type GamePhase = "idle" | "player-turn" | "dealer-turn" | "game-over";
+export type GamePhase =
+  "idle" | "bet" | "player-turn" | "dealer-turn" | "game-over";
 
-export type GameResult = "player-win" | "dealer-win" | "push" | null;
+export type GameResult =
+  "player-win" | "dealer-win" | "push" | "undecided" | "player-blackjack";
 
 export type GameAction = "hit" | "stand" | "deal";
 
@@ -18,6 +20,8 @@ export interface GameState {
   gamePhase: GamePhase;
   gameResult?: GameResult;
   deck: Card[];
+  playerBalance: number;
+  playerBet: number;
   playerHand: Card[];
   dealerHand: Card[];
 }

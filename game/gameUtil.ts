@@ -1,4 +1,4 @@
-import { Card, CardRank, CardSuit } from "./types";
+import { Card, CardRank, CardSuit, GameResult } from "./types";
 
 // Hand value lookup table
 const cardValueLookupTable = {
@@ -103,4 +103,39 @@ export const calculateHand = (hand: Card[]): number => {
   }
 
   return handTotalValue;
+};
+
+export const determineWinner = (
+  playerHandValue: number,
+  dealerHandValue: number,
+): GameResult => {
+  if (playerHandValue > dealerHandValue) {
+    return "player-win";
+  }
+  if (playerHandValue < dealerHandValue) {
+    return "dealer-win";
+  }
+  if ((playerHandValue = dealerHandValue)) {
+    return "push";
+  }
+
+  return "dealer-win";
+};
+
+export const payOut = (
+  endGameResult: GameResult,
+  betPlaced: number,
+): number => {
+  switch (endGameResult) {
+    case "player-blackjack":
+      return betPlaced * 2.5;
+    case "player-win":
+      return betPlaced * 2;
+    case "dealer-win":
+      return -betPlaced;
+    case "push":
+      return betPlaced;
+    default:
+      throw new Error(`Unknown game result: ${endGameResult}`);
+  }
 };
