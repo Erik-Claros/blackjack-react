@@ -11,6 +11,11 @@ import {
   split,
 } from "@/game/gameLogic";
 import { PlayerHand } from "./PlayerHand";
+import { DealerHand } from "./DealerHand";
+import { StartGame } from "./StartGame";
+import { PlaceBet } from "./PlaceBet";
+import { GameOver } from "./GameOver";
+import { Button } from "./ui/button";
 
 export const BlackJackTable = () => {
   const handleStartGame = () => {
@@ -54,47 +59,76 @@ export const BlackJackTable = () => {
   };
 
   const [gameState, setGameState] = useState<GameState>(initialGameState);
+  const [currentBet, setCurrentBet] = useState(0); //track bets being placed
 
-  switch (gameState.gamePhase) {
-    case "idle":
-      return (
+  return (
+    <div className=" bg-green-900 w-full min-h-screen">
+      <DealerHand dealerHand={gameState.dealerHand} />
+      <PlayerHand playerHands={gameState.playerHands} />
+
+      {gameState.gamePhase === "idle" && (
+        <div className="flex flex-col justify-center items-center min-w-screen min-h-screen gap-40">
+          <StartGame />
+          <div className="flex">
+            <Button
+              className="font-[Playwrite_AU_SA] text-yellow-500 rounded-m w-full py-6 px-8 bg-stone-900 rounded-xs"
+              onClick={() => handleStartGame()}
+            >
+              {" "}
+              Start Game{" "}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {gameState.gamePhase === "bet" && (
+        <div className="flex flex-col justify-center items-center min-w-screen min-h-screen gap-40">
+          <PlaceBet
+            currentBet={currentBet}
+            playerBalance={gameState.playerBalance}
+            onBetChange={setCurrentBet}
+          />
+          {/*<Button onClick={() => handleBet(5)}> Bet something </Button>*/}
+          <div className="flex flex-row gap-20 font-[Playwrite_AU_SA] text-yellow-500 rounded-m justify-center items-center">
+            <div>
+              <Button
+                className=" bg-stone-900 py-6 px-8"
+                onClick={() => setCurrentBet(0)}
+              >
+                <b>Clear</b>
+              </Button>
+            </div>
+            {(currentBet > 0 && currentBet <= gameState.playerBalance) && (
+              <div>
+                <Button
+                  className=" bg-stone-900 py-6 px-8"
+                  onClick={() => handleBet(currentBet)}
+                >
+                  <b>Deal</b>
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {gameState.gamePhase === "player-turn" && (
         <>
-          <button className="" onClick={handleStartGame}>
-            Start Game
-          </button>
+          <Button onClick={() => handlePlayerHit()}> Hit</Button>
+          <Button onClick={() => handlePlayerSplit()}> Split </Button>
+          <Button onClick={() => handlePlayerHold()}>Hold</Button>
         </>
-      );
-    case "bet":
-      return handleBet(5); //!!!! NEED TO UPDATE FOR DYNAMIC
-    case "player-turn":
-      return (
+      )}
+
+      {gameState.gamePhase === "dealer-turn" && <div>Dealer is playing...</div>}
+
+      {gameState.gamePhase === "game-over" && (
         <>
-          <PlayerHand playerHands={gameState.playerHands} />
-          <button className="" onClick={handlePlayerHit}>
-            Hit
-          </button>
-          <button className="" onClick={handlePlayerSplit}>
-            split
-          </button>
-          <button className="" onClick={handlePlayerHold}>
-            Hold
-          </button>
+          <GameOver />
+          <Button onClick={() => handleStartGame()}> Continue </Button>
+          <Button onClick={() => handleHardGameReset()}> New Game? </Button>
         </>
-      );
-    case "dealer-turn":
-      return handleDealerTurn();
-    case "game-over":
-      return (
-        <>
-          <button className="" onClick={handleStartGame}>
-            Continue
-          </button>
-          <button className="" onClick={handleHardGameReset}>
-            New Game?
-          </button>
-        </>
-      );
-    default:
-      return null;
-  }
+      )}
+    </div>
+  );
 };

@@ -32,7 +32,7 @@ const cardRanks: CardRank[] = [
   "K",
   "A",
 ];
-const cardSuits: CardSuit[] = ["hearts", "diamonds", "clubs", "spades"];
+const cardSuits: CardSuit[] = ["heart", "diamond", "club", "spade"];
 
 export const createDeck = (): Card[] => {
   const freshDeck: Card[] = [];

@@ -9,7 +9,12 @@ export type GameAction = "hit" | "stand" | "deal";
 export type CardRank =
   "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "J" | "Q" | "K" | "A"; // All possible ranks
 
-export type CardSuit = "hearts" | "diamonds" | "clubs" | "spades"; // All possible suits
+export type CardSuit = "heart" | "diamond" | "club" | "spade"; // All possible suits
+
+export interface ChipSet {
+  value: number;
+  color: string;
+}
 
 export interface Card {
   rank: CardRank;
