@@ -10,6 +10,7 @@ import {
   hardResetGame,
   split,
 } from "@/game/gameLogic";
+import { PlayerHand } from "./PlayerHand";
 
 export const BlackJackTable = () => {
   const handleStartGame = () => {
@@ -68,6 +69,7 @@ export const BlackJackTable = () => {
     case "player-turn":
       return (
         <>
+          <PlayerHand playerHands={gameState.playerHands} />
           <button className="" onClick={handlePlayerHit}>
             Hit
           </button>
@@ -92,5 +94,7 @@ export const BlackJackTable = () => {
           </button>
         </>
       );
+    default:
+      return null;
   }
 };
