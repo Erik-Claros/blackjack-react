@@ -103,6 +103,7 @@ export const playerHit = (gameState: GameState): GameState => {
     const nextHandIndex = activeHandIndex + 1;
 
     if (nextHandIndex < playerHands.length) {
+      //traverse through the player hands and increment activeHandIndex
       return {
         ...gameState,
         gamePhase: "player-turn",
@@ -113,7 +114,8 @@ export const playerHit = (gameState: GameState): GameState => {
       };
     }
     const hasUndecidedHands = gameResults.some(
-        (result) => result === "undecided"
+      //check flag to see if there any undecided to determine whether to continue to dealer-turn
+      (result) => result === "undecided",
     );
 
     return {
@@ -196,6 +198,7 @@ export const dealerTurn = (gameState: GameState): GameState => {
 
   let totalWinnings: number = 0;
   for (let i = 0; i < playerHands.length; i++) {
+    // dynamically sum player bets and get corresponding hand results
     const playerHand: Card[] = playerHands[i];
     const playerHandValue = calculateHand(playerHand);
     const playerBet: number = gameState.playerBets[i];
@@ -205,7 +208,7 @@ export const dealerTurn = (gameState: GameState): GameState => {
       dealerHandValue,
     );
 
-    gameResults[i] =gameResult;
+    gameResults[i] = gameResult;
 
     totalWinnings = totalWinnings + payOut(gameResult, playerBet);
   }
