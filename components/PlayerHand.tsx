@@ -24,7 +24,7 @@ export const PlayerHand = ({ playerHands }: PlayerHandProps) => {
                 <Card>
                   <CardContent className="flex aspect-square items-center justify-center p-6">
                     {card.rank}
-                     {card.suit}
+                    {card.suit}
                   </CardContent>
                 </Card>
               </div>
@@ -36,4 +36,4 @@ export const PlayerHand = ({ playerHands }: PlayerHandProps) => {
       <CarouselNext />
     </Carousel>
   );
-}
+};
