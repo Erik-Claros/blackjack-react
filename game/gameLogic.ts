@@ -137,21 +137,21 @@ export const playerHit = (gameState: GameState): GameState => {
 
 export const hold = (gameState: GameState): GameState => {
   const numberOfHands: number = [...gameState.playerHands].length;
-  let activeHandIndex: number = gameState.activeHandIndex;
+  const finalHandIndex: number = numberOfHands - 1;
+  const activeHandIndex: number = gameState.activeHandIndex;
 
-  if (activeHandIndex <= numberOfHands) {
-    //hold case for split deck
-    activeHandIndex = activeHandIndex + 1;
+  if (activeHandIndex === finalHandIndex) {
     return {
       ...gameState,
-      gamePhase: "player-turn",
+      gamePhase: "dealer-turn",
       activeHandIndex: activeHandIndex,
     };
   }
+
   return {
     ...gameState,
-    gamePhase: "dealer-turn",
-    activeHandIndex: activeHandIndex,
+    gamePhase: "player-turn",
+    activeHandIndex: activeHandIndex + 1,
   };
 };
 
@@ -203,11 +203,14 @@ export const dealerTurn = (gameState: GameState): GameState => {
     const playerHandValue = calculateHand(playerHand);
     const playerBet: number = gameState.playerBets[i];
 
+    console.log("player value", playerHandValue )
+    console.log("dealer value", dealerHandValue )
+
     const gameResult: GameResult = determineWinner(
       playerHandValue,
       dealerHandValue,
     );
-
+    console.log("after result", gameResult)
     gameResults[i] = gameResult;
 
     totalWinnings = totalWinnings + payOut(gameResult, playerBet);

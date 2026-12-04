@@ -109,17 +109,23 @@ export const determineWinner = (
   playerHandValue: number,
   dealerHandValue: number,
 ): GameResult => {
+  if (playerHandValue > 21) {
+    return "dealer-win";
+  }
+
+  if (dealerHandValue > 21) {
+    return "player-win";
+  }
+
   if (playerHandValue > dealerHandValue) {
     return "player-win";
   }
+
   if (playerHandValue < dealerHandValue) {
     return "dealer-win";
   }
-  if ((playerHandValue = dealerHandValue)) {
-    return "push";
-  }
 
-  return "dealer-win";
+  return "push";
 };
 
 export const payOut = (

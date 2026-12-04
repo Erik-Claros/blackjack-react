@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Button } from "./ui/button";
+
 import { GameState } from "@/game/types";
 import { initialGameState } from "@/game/gameStateSetup";
+
 import {
   dealerTurn,
   dealInitalCards,
@@ -15,7 +18,7 @@ import { DealerHand } from "./DealerHand";
 import { StartGame } from "./StartGame";
 import { PlaceBet } from "./PlaceBet";
 import { GameOver } from "./GameOver";
-import { Button } from "./ui/button";
+import { PlayerBankBetBalance } from "./PlayerBankBetBalance";
 
 export const BlackJackTable = () => {
   const handleStartGame = () => {
@@ -48,11 +51,6 @@ export const BlackJackTable = () => {
     setGameState(newGameState);
   };
 
-  const handleDealerTurn = () => {
-    const newGameState: GameState = dealerTurn(gameState);
-    setGameState(newGameState);
-  };
-
   const handleHardGameReset = () => {
     const newGameState: GameState = hardResetGame(gameState);
     setGameState(newGameState);
@@ -61,21 +59,30 @@ export const BlackJackTable = () => {
   const [gameState, setGameState] = useState<GameState>(initialGameState);
   const [currentBet, setCurrentBet] = useState(0); //track bets being placed
 
+  useEffect(() => {
+    if (gameState.gamePhase === "dealer-turn") {
+      const newGameState: GameState = dealerTurn(gameState);
+      setGameState(newGameState);
+    }
+  }, [gameState.gamePhase]);
+
   return (
     <div className=" bg-green-900 w-full min-h-screen">
-      <DealerHand dealerHand={gameState.dealerHand} />
-      <PlayerHand playerHands={gameState.playerHands} />
+      <PlayerBankBetBalance
+        phase={gameState.gamePhase}
+        bankTotal={gameState.playerBalance}
+        betAmount={gameState.playerBets}
+      />
 
       {gameState.gamePhase === "idle" && (
         <div className="flex flex-col justify-center items-center min-w-screen min-h-screen gap-40">
           <StartGame />
           <div className="flex">
             <Button
-              className="font-[Playwrite_AU_SA] text-yellow-500 rounded-m w-full py-6 px-8 bg-stone-900 rounded-xs"
+              className="font-[Playwrite_AU_SA] text-yellow-500 w-full py-6 px-8 bg-stone-900 rounded-xs"
               onClick={() => handleStartGame()}
             >
-              {" "}
-              Start Game{" "}
+              Start Game
             </Button>
           </div>
         </div>
@@ -89,19 +96,19 @@ export const BlackJackTable = () => {
             onBetChange={setCurrentBet}
           />
           {/*<Button onClick={() => handleBet(5)}> Bet something </Button>*/}
-          <div className="flex flex-row gap-20 font-[Playwrite_AU_SA] text-yellow-500 rounded-m justify-center items-center">
+          <div className="flex flex-row gap-20 font-[Playwrite_AU_SA] justify-center items-center">
             <div>
               <Button
-                className=" bg-stone-900 py-6 px-8"
+                className=" bg-stone-900 py-6 px-8  text-yellow-500 rounded-xs"
                 onClick={() => setCurrentBet(0)}
               >
                 <b>Clear</b>
               </Button>
             </div>
-            {(currentBet > 0 && currentBet <= gameState.playerBalance) && (
+            {currentBet > 0 && currentBet <= gameState.playerBalance && (
               <div>
                 <Button
-                  className=" bg-stone-900 py-6 px-8"
+                  className=" bg-stone-900 py-6 px-8  text-yellow-500 rounded-xs"
                   onClick={() => handleBet(currentBet)}
                 >
                   <b>Deal</b>
@@ -114,20 +121,89 @@ export const BlackJackTable = () => {
 
       {gameState.gamePhase === "player-turn" && (
         <>
-          <Button onClick={() => handlePlayerHit()}> Hit</Button>
-          <Button onClick={() => handlePlayerSplit()}> Split </Button>
-          <Button onClick={() => handlePlayerHold()}>Hold</Button>
+          <div className="flex flex-col gap-40 justify-center items-center min-w-screen min-h-screen">
+            <DealerHand
+              dealerHand={gameState.dealerHand}
+              gamePhase={gameState.gamePhase}
+            />
+            <div className="flex flex-col gap-15">
+              <PlayerHand playerHands={gameState.playerHands} />
+              <div className="flex flex-row gap-20 font-[Playwrite_AU_SA] justify-center items-center">
+                <Button
+                  className=" bg-stone-900 py-6 px-8  text-yellow-500 rounded-xs"
+                  onClick={() => handlePlayerHit()}
+                >
+                  Hit
+                </Button>
+                {gameState.playerHands[0][0].rank ===
+                  gameState.playerHands[0][1].rank && (
+                  <Button
+                    className=" bg-stone-900 py-6 px-8  text-yellow-500 rounded-xs"
+                    onClick={() => handlePlayerSplit()}
+                  >
+                    Split
+                  </Button>
+                )}
+                <Button
+                  className=" bg-stone-900 py-6 px-8  text-yellow-500 rounded-xs"
+                  onClick={() => handlePlayerHold()}
+                >
+                  Hold
+                </Button>
+              </div>
+            </div>
+          </div>
         </>
       )}
 
-      {gameState.gamePhase === "dealer-turn" && <div>Dealer is playing...</div>}
+      {gameState.gamePhase === "dealer-turn" && (
+        <div className="flex flex-col gap-30 justify-center items-center min-w-screen min-h-screen">
+          <h1 className="text-3xl font-[Playwrite_AU_SA] text-white">
+            Dealer Turn...
+          </h1>
+          <DealerHand
+            dealerHand={gameState.dealerHand}
+            gamePhase={gameState.gamePhase}
+          />
+          <PlayerHand playerHands={gameState.playerHands} />
+        </div>
+      )}
 
       {gameState.gamePhase === "game-over" && (
-        <>
-          <GameOver />
-          <Button onClick={() => handleStartGame()}> Continue </Button>
-          <Button onClick={() => handleHardGameReset()}> New Game? </Button>
-        </>
+        <div>
+          <div className="flex flex-col gap-80 justify-center items-center min-w-screen min-h-screen">
+            <DealerHand
+              dealerHand={gameState.dealerHand}
+              gamePhase={gameState.gamePhase}
+            />
+            <PlayerHand playerHands={gameState.playerHands} />
+          </div>
+          <div className="absolute inset-0 z-50 flex flex-col justify-center items-center gap-20 bg-black/70">
+            <GameOver
+              playerHand={gameState.playerHands}
+              dealerHand={gameState.dealerHand}
+              gameResult={gameState.gameResults}
+              newPlayerBank={gameState.playerBalance}
+              playerBet={gameState.playerBets}
+            />
+            <div className="flex flex-row gap-20 font-[Playwrite_AU_SA] justify-center items-center">
+              {gameState.playerBalance > 0 && (
+                <Button
+                  className=" bg-stone-900  text-yellow-500 rounded-xs py-6 px-8"
+                  onClick={() => handleStartGame()}
+                >
+                  Continue
+                </Button>
+              )}
+              <Button
+                className=" bg-stone-900  text-yellow-500 rounded-xs py-6 px-8"
+                onClick={() => handleHardGameReset()}
+              >
+                New Game?
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

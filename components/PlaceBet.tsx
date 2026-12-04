@@ -23,7 +23,6 @@ export const PlaceBet = ({
       setBetError(true);
       return;
     }
-    console.log(currentBet)
 
     setBetError(false);
   };

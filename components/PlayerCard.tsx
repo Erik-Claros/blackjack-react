@@ -1,10 +1,5 @@
 import { Card as PlayerCard } from "@/game/types";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 const cardSuitIconLookupTable = {
   diamond: <span className="text-red-600 text-9xlxl">♦</span>,
@@ -13,24 +8,36 @@ const cardSuitIconLookupTable = {
   spade: <span className="text-black">♠</span>,
 };
 
-interface PlayingCard {
+interface PlayingCardProp {
   card: PlayerCard;
+  faceDown?: boolean;
 }
 
-export const PlayingCard = ({ card }: PlayingCard) => {
+export const PlayingCard = ({ card, faceDown = false }: PlayingCardProp) => {
   return (
-    <Card>
-      <CardHeader className="flex flex-row place-content-between text-2xl">
-        <div>{cardSuitIconLookupTable[card.suit]}</div>
-        <div>{card.rank}</div>
-      </CardHeader>
-      <CardContent className="flex aspect-square items-center justify-center p-6">
-        <div className="text-7xl">{cardSuitIconLookupTable[card.suit]}</div>
-      </CardContent>
-      <CardFooter className="flex flex-row place-content-between text-2xl border-none bg-white --force">
-        <div>{card.rank}</div>
-        <div>{cardSuitIconLookupTable[card.suit]}</div>
-      </CardFooter>
+    <Card className="w-[clamp(4rem,8vw,8rem)] aspect-2/3 ">
+      {faceDown ? (
+        <CardContent className="flex flex-col flex-wrap justify-between h-full w-full bg-red-700 p-0 text-4xl">
+          <div className="flex flex-row justify-between">
+            <span>♦</span>
+            <span>♥</span>
+          </div>
+          <div className="flex flex-row justify-between">
+            <span>♣</span>
+            <span>♠</span>
+          </div>
+        </CardContent>
+      ) : (
+        <>
+          <CardHeader className="flex flex-row place-content-between text-2xl">
+            <div>{cardSuitIconLookupTable[card.suit]}</div>
+            <div>{card.rank}</div>
+          </CardHeader>
+          <CardContent className="flex aspect-square items-center justify-center ">
+            <div className="text-5xl">{cardSuitIconLookupTable[card.suit]}</div>
+          </CardContent>
+        </>
+      )}
     </Card>
   );
 };
