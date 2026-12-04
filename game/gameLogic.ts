@@ -14,17 +14,11 @@ export const placeBet = (
   placedBet: number,
 ): GameState => {
   const playerBets: number[] = [];
-  let playerTotalBalance: number = gameState.playerBalance;
-
-  if (playerTotalBalance !== 0 && placedBet <= playerTotalBalance) {
-    playerTotalBalance = playerTotalBalance - placedBet;
-  }
 
   playerBets.push(placedBet);
 
   return {
     ...gameState,
-    playerBalance: playerTotalBalance,
     playerBets: playerBets,
   };
 };
@@ -78,6 +72,7 @@ export const dealInitalCards = (gameState: GameState): GameState => {
     gameResults: gameResults,
     deck,
     playerHands: [playerHand],
+    activeHandIndex: 0,
     dealerHand,
   };
 };
@@ -85,51 +80,59 @@ export const dealInitalCards = (gameState: GameState): GameState => {
 export const playerHit = (gameState: GameState): GameState => {
   let deck: Card[] = [...gameState.deck];
   let card: Card;
-  const activeHandIndex = gameState.activeHandIndex;
+  let activeHandIndex = gameState.activeHandIndex;
   const playerHands: Card[][] = [...gameState.playerHands];
   const playerHand: Card[] = playerHands[activeHandIndex];
   const gameResults: GameResult[] = [...gameState.gameResults];
 
   [card, deck] = draw(deck);
   playerHand.push(card);
-
   const handValue: number = calculateHand(playerHand);
 
+  if (handValue < 21) {
+    //stay at current hand until bust, hit 21, or hold
+    return {
+      ...gameState,
+      deck,
+      playerHands,
+      gameResults,
+    };
+  }
+
   if (handValue >= 21) {
-    if (handValue > 21) {
-      // hand bust
+    if (handValue === 21) {
+      // hand has hit 21 or bust
+      gameResults[activeHandIndex] = "player-win";
+    } else {
+      // hand busts
       gameResults[activeHandIndex] = "dealer-win";
     }
-    const nextHandIndex = activeHandIndex + 1;
 
-    if (nextHandIndex < playerHands.length) {
-      //traverse through the player hands and increment activeHandIndex
+    if (activeHandIndex < playerHands.length - 1) {
+      activeHandIndex = activeHandIndex + 1;
       return {
         ...gameState,
         gamePhase: "player-turn",
         gameResults: gameResults,
         deck,
         playerHands,
-        activeHandIndex: nextHandIndex,
+        activeHandIndex: activeHandIndex,
+      };
+    } else {
+      return {
+        ...gameState,
+        gamePhase: "dealer-turn",
+        gameResults: gameResults,
+        deck,
+        playerHands,
+        activeHandIndex: activeHandIndex,
       };
     }
-    const hasUndecidedHands = gameResults.some(
-      //check flag to see if there any undecided to determine whether to continue to dealer-turn
-      (result) => result === "undecided",
-    );
-
-    return {
-      ...gameState,
-      gamePhase: hasUndecidedHands ? "dealer-turn" : "game-over",
-      gameResults: gameResults,
-      deck,
-      playerHands,
-    };
   }
 
   return {
     ...gameState,
-    gamePhase: "player-turn",
+    gamePhase: "dealer-turn",
     deck,
     playerHands,
   };
@@ -157,8 +160,9 @@ export const hold = (gameState: GameState): GameState => {
 
 export const split = (gameState: GameState): GameState => {
   let deck: Card[] = [...gameState.deck];
-  const placedBet: number = gameState.playerBets[0];
-  const currentHand: Card[] = [...gameState.playerHands[0]];
+  const activeHandIndex = gameState.activeHandIndex;
+  const placedBet: number = gameState.playerBets[activeHandIndex];
+  const currentHand: Card[] = [...gameState.playerHands[activeHandIndex]];
   const gameResults: GameResult[] = [...gameState.gameResults];
 
   const listOfBets: number[] = [placedBet, placedBet];
@@ -166,8 +170,26 @@ export const split = (gameState: GameState): GameState => {
   const splitGameResults: GameResult[] = [gameResults[0], gameResults[0]];
 
   let card: Card;
+  console.log(gameState);
   [card, deck] = draw(deck);
   splitHands[0].push(card);
+
+  const splitHand1: number = calculateHand(splitHands[0]);
+
+  if (splitHand1 === 21) {
+    // if you pull a 21 after
+    splitGameResults[0] = "player-win";
+
+    return {
+      ...gameState,
+      gamePhase: "player-turn",
+      gameResults: splitGameResults,
+      deck,
+      playerBets: listOfBets,
+      playerHands: splitHands,
+      activeHandIndex: 1,
+    };
+  }
 
   return {
     ...gameState,
@@ -183,6 +205,7 @@ export const split = (gameState: GameState): GameState => {
 export const dealerTurn = (gameState: GameState): GameState => {
   let card: Card;
   let deck: Card[] = [...gameState.deck];
+  let totalWinnings: number = 0;
   const playerHands: Card[][] = [...gameState.playerHands];
   const dealerHand: Card[] = [...gameState.dealerHand];
   const gameResults: GameResult[] = [];
@@ -196,21 +219,15 @@ export const dealerTurn = (gameState: GameState): GameState => {
     dealerHandValue = calculateHand(dealerHand);
   }
 
-  let totalWinnings: number = 0;
   for (let i = 0; i < playerHands.length; i++) {
     // dynamically sum player bets and get corresponding hand results
     const playerHand: Card[] = playerHands[i];
-    const playerHandValue = calculateHand(playerHand);
+    const playerHandValue: number = calculateHand(playerHand);
     const playerBet: number = gameState.playerBets[i];
-
-    console.log("player value", playerHandValue )
-    console.log("dealer value", dealerHandValue )
-
     const gameResult: GameResult = determineWinner(
       playerHandValue,
       dealerHandValue,
     );
-    console.log("after result", gameResult)
     gameResults[i] = gameResult;
 
     totalWinnings = totalWinnings + payOut(gameResult, playerBet);
@@ -228,8 +245,6 @@ export const dealerTurn = (gameState: GameState): GameState => {
   };
 };
 
-export const hardResetGame = (gameState: GameState): GameState => {
-  let currGameState: GameState = gameState;
-  currGameState = initialGameState; // set to default game state
-  return currGameState;
+export const hardResetGame = (): GameState => {
+  return initialGameState;
 };

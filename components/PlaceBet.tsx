@@ -1,6 +1,6 @@
 import { Button } from "./ui/button";
 import { standardBetChipSet } from "@/game/gameStateSetup";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface PlacedBetProp {
   currentBet: number;
@@ -17,15 +17,23 @@ export const PlaceBet = ({
 
   const addTotalBetAmount = (bet: number) => {
     const newBet = currentBet + bet;
+    console.log(newBet)
     if (newBet <= playerBalance) {
       onBetChange(newBet);
     } else {
+      console.log("here")
       setBetError(true);
+      console.log(betError);
       return;
     }
+    console.log("here2")
 
     setBetError(false);
   };
+
+  useEffect(() => {
+    onBetChange(0);
+  }, [onBetChange]);
 
   return (
     <div className="flex flex-col gap-20">

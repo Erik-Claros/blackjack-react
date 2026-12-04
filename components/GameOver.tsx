@@ -32,8 +32,6 @@ export const GameOver = ({
     return totalHandValue;
   };
 
-  console.log(gameResult);
-
   return (
     <div className="flex flex-col gap-15 text-white justify-center items-center">
       <span className="font-[Rye] text-8xl">

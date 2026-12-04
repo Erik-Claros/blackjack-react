@@ -25,6 +25,7 @@ export const BlackJackTable = () => {
     const newGameState: GameState = {
       ...gameState,
       gamePhase: "bet",
+      playerBets: [0],
     }; //force the player to bet before cards are dealt
 
     setGameState(newGameState);
@@ -47,17 +48,28 @@ export const BlackJackTable = () => {
   };
 
   const handlePlayerSplit = () => {
+    console.log({
+      activeHandIndex: gameState.activeHandIndex,
+      playerHands: gameState.playerHands,
+      playerHandsLength: gameState.playerHands.length,
+    });
     const newGameState = split(gameState);
     setGameState(newGameState);
   };
 
   const handleHardGameReset = () => {
-    const newGameState: GameState = hardResetGame(gameState);
+    const newGameState: GameState = hardResetGame();
     setGameState(newGameState);
   };
 
   const [gameState, setGameState] = useState<GameState>(initialGameState);
   const [currentBet, setCurrentBet] = useState(0); //track bets being placed
+
+  const canSplit =
+    gameState.playerHands.length === 1 &&
+    gameState.playerHands[0].length === 2 &&
+    gameState.playerHands[0][0].rank === gameState.playerHands[0][1].rank &&
+    gameState.playerBalance >= gameState.playerBets[0] * 2;
 
   useEffect(() => {
     if (gameState.gamePhase === "dealer-turn") {
@@ -127,7 +139,7 @@ export const BlackJackTable = () => {
               gamePhase={gameState.gamePhase}
             />
             <div className="flex flex-col gap-15">
-              <PlayerHand playerHands={gameState.playerHands} />
+              <PlayerHand playerHands={gameState.playerHands}  currentIndex={gameState.activeHandIndex} />
               <div className="flex flex-row gap-20 font-[Playwrite_AU_SA] justify-center items-center">
                 <Button
                   className=" bg-stone-900 py-6 px-8  text-yellow-500 rounded-xs"
@@ -135,8 +147,7 @@ export const BlackJackTable = () => {
                 >
                   Hit
                 </Button>
-                {gameState.playerHands[0][0].rank ===
-                  gameState.playerHands[0][1].rank && (
+                {canSplit && (
                   <Button
                     className=" bg-stone-900 py-6 px-8  text-yellow-500 rounded-xs"
                     onClick={() => handlePlayerSplit()}
@@ -165,7 +176,7 @@ export const BlackJackTable = () => {
             dealerHand={gameState.dealerHand}
             gamePhase={gameState.gamePhase}
           />
-          <PlayerHand playerHands={gameState.playerHands} />
+          <PlayerHand playerHands={gameState.playerHands} currentIndex={gameState.activeHandIndex} />
         </div>
       )}
 
@@ -176,7 +187,7 @@ export const BlackJackTable = () => {
               dealerHand={gameState.dealerHand}
               gamePhase={gameState.gamePhase}
             />
-            <PlayerHand playerHands={gameState.playerHands} />
+            <PlayerHand playerHands={gameState.playerHands} currentIndex={gameState.activeHandIndex} />
           </div>
           <div className="absolute inset-0 z-50 flex flex-col justify-center items-center gap-20 bg-black/70">
             <GameOver
@@ -199,7 +210,7 @@ export const BlackJackTable = () => {
                 className=" bg-stone-900  text-yellow-500 rounded-xs py-6 px-8"
                 onClick={() => handleHardGameReset()}
               >
-                New Game?
+                Start Over?
               </Button>
             </div>
           </div>

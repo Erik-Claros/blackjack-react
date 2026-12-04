@@ -4,9 +4,10 @@ import { calculateHand } from "@/game/gameUtil";
 
 interface PlayerHandProps {
   playerHands: PlayingCardType[][];
+  currentIndex?: number;
 }
 
-export const PlayerHand = ({ playerHands }: PlayerHandProps) => {
+export const PlayerHand = ({ playerHands, currentIndex }: PlayerHandProps) => {
   const getHandValueTotal = (hand: PlayingCardType[]): number => {
     const totalHandValue: number = calculateHand(hand);
     return totalHandValue;
@@ -25,9 +26,14 @@ export const PlayerHand = ({ playerHands }: PlayerHandProps) => {
           </div>
           <div className="flex flex-col justify-center items-center font-[Playwrite_AU_SA] text-3xl">
             <span className="text-white">
-              {" "}
-              Hand {playerHands.length > 1 && handIndex + 1} Value :{" "}
-              {getHandValueTotal(hand)}{" "}
+              <span
+                className={
+                  handIndex === currentIndex ? "underline font-bold" : ""
+                }
+              >
+                Hand {playerHands.length > 1 && handIndex + 1} Value
+              </span>
+              :{getHandValueTotal(hand)}{" "}
               {getHandValueTotal(hand) > 21 && (
                 <span className="text-red-600">Bust</span>
               )}
