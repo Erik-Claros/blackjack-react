@@ -32,7 +32,7 @@ const cardRanks: CardRank[] = [
   "K",
   "A",
 ];
-const cardSuits: CardSuit[] = ["hearts", "diamonds", "clubs", "spades"];
+const cardSuits: CardSuit[] = ["heart", "diamond", "club", "spade"];
 
 export const createDeck = (): Card[] => {
   const freshDeck: Card[] = [];
@@ -109,17 +109,27 @@ export const determineWinner = (
   playerHandValue: number,
   dealerHandValue: number,
 ): GameResult => {
+  if (playerHandValue > 21) {
+    return "dealer-win";
+  }
+
+  if (dealerHandValue > 21) {
+    return "player-win";
+  }
+
+  if (dealerHandValue === 21) {
+    return "dealer-blackjack";
+  }
+
   if (playerHandValue > dealerHandValue) {
     return "player-win";
   }
+
   if (playerHandValue < dealerHandValue) {
     return "dealer-win";
   }
-  if ((playerHandValue = dealerHandValue)) {
-    return "push";
-  }
 
-  return "dealer-win";
+  return "push";
 };
 
 export const payOut = (
@@ -128,13 +138,15 @@ export const payOut = (
 ): number => {
   switch (endGameResult) {
     case "player-blackjack":
-      return betPlaced * 2.5;
+      return betPlaced * 1.5;
+    case "dealer-blackjack":
+      return -betPlaced;
     case "player-win":
-      return betPlaced * 2;
+      return betPlaced;
     case "dealer-win":
       return -betPlaced;
     case "push":
-      return betPlaced;
+      return 0;
     default:
       throw new Error(`Unknown game result: ${endGameResult}`);
   }
