@@ -48,11 +48,6 @@ export const BlackJackTable = () => {
   };
 
   const handlePlayerSplit = () => {
-    console.log({
-      activeHandIndex: gameState.activeHandIndex,
-      playerHands: gameState.playerHands,
-      playerHandsLength: gameState.playerHands.length,
-    });
     const newGameState = split(gameState);
     setGameState(newGameState);
   };
@@ -65,7 +60,7 @@ export const BlackJackTable = () => {
   const [gameState, setGameState] = useState<GameState>(initialGameState);
   const [currentBet, setCurrentBet] = useState(0); //track bets being placed
 
-  const canSplit =
+  const canSplit: boolean =
     gameState.playerHands.length === 1 &&
     gameState.playerHands[0].length === 2 &&
     gameState.playerHands[0][0].rank === gameState.playerHands[0][1].rank &&
@@ -107,7 +102,6 @@ export const BlackJackTable = () => {
             playerBalance={gameState.playerBalance}
             onBetChange={setCurrentBet}
           />
-          {/*<Button onClick={() => handleBet(5)}> Bet something </Button>*/}
           <div className="flex flex-row gap-20 font-[Playwrite_AU_SA] justify-center items-center">
             <div>
               <Button
